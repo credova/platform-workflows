@@ -320,8 +320,15 @@ jobs:
         if: inputs.terraform
         id: tf-version
         shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.issue.number }}
         run: |
-          version=$(yq '.engine.binary.version // ""' .reeve/terraform.yaml)
+          if [ "${GITHUB_EVENT_NAME}" = "issue_comment" ]; then
+            git fetch --no-tags --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
+            version=$(git show FETCH_HEAD:.reeve/terraform.yaml | yq '.engine.binary.version // ""')
+          else
+            version=$(yq '.engine.binary.version // ""' .reeve/terraform.yaml)
+          fi
           if [ -z "${version}" ]; then
             echo "::error::engine.binary.version is not set in .reeve/terraform.yaml" >&2
             exit 1
