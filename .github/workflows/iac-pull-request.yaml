@@ -315,20 +315,16 @@ jobs:
           tags: tag:githubactions
 
       # The reeve action never installs terraform; pin to the version the
-      # engine config declares so config and runtime cannot drift.
+      # default branch's engine config declares, so a PR cannot change it.
       - name: Read terraform version from engine config
         if: inputs.terraform
         id: tf-version
         shell: bash
         env:
-          PR_NUMBER: ${{ github.event.issue.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ "${GITHUB_EVENT_NAME}" = "issue_comment" ]; then
-            git fetch --no-tags --depth=1 origin "refs/pull/${PR_NUMBER}/merge"
-            version=$(git show FETCH_HEAD:.reeve/terraform.yaml | yq '.engine.binary.version // ""')
-          else
-            version=$(yq '.engine.binary.version // ""' .reeve/terraform.yaml)
-          fi
+          git fetch --no-tags --depth=1 origin "${DEFAULT_BRANCH}"
+          version=$(git show FETCH_HEAD:.reeve/terraform.yaml | yq '.engine.binary.version // ""')
           if [ -z "${version}" ]; then
             echo "::error::engine.binary.version is not set in .reeve/terraform.yaml" >&2
             exit 1
