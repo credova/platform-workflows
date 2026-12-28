@@ -102,14 +102,14 @@ runs:
     - name: Restore mise cache (WarpCache)
       id: restore
       if: steps.detect.outputs.warp == 'true' && inputs.cache == 'true'
-      uses: WarpBuilds/cache/restore@dad44e2487e9dc889ad6e6bd198e77bb2d828eee # v2.0.0
+      uses: WarpBuilds/cache/restore@3f75e977ff4d11f4769f77a845103ac838fc6709 # v2.1.0
       with:
         path: ${{ steps.detect.outputs.mise_dir }}
         key: ${{ steps.detect.outputs.key }}
 
     - name: Setup mise
       id: mise
-      uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+      uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
       with:
         version: ${{ inputs.version }}
         install: ${{ inputs.install }}
@@ -129,7 +129,7 @@ runs:
         inputs.cache_save == 'true' &&
         inputs.install == 'true' &&
         steps.restore.outputs.cache-hit != 'true'
-      uses: WarpBuilds/cache/save@dad44e2487e9dc889ad6e6bd198e77bb2d828eee # v2.0.0
+      uses: WarpBuilds/cache/save@3f75e977ff4d11f4769f77a845103ac838fc6709 # v2.1.0
       with:
         path: ${{ steps.detect.outputs.mise_dir }}
         key: ${{ steps.detect.outputs.key }}
